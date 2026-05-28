@@ -1,0 +1,32 @@
+# Secrets and keys
+.env
+.env.local
+.env.*.local
+
+# Private Financial Database Files
+data/Master_Financial_Status.json
+data/Transaction_History.json
+data/Gamification.json
+data/Performance_Feedback_Log.json
+data/Market_Data.json
+
+# Input & Archived Statements (highly private PDFs/excels)
+מחלקה פיננסית/01_קליטה_חדשה/*
+מחלקה פיננסית/02_ארכיון_מעובד/*
+
+# Python caches and system files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+ENV/
+env/
+
+# Temp and logs
+temp/*
+CfoAgentTaskLog.txt
+*.log
+.gemini/

@@ -1,0 +1,16 @@
+{
+  "budget_method": "50/30/20",
+  "weekly_savings_goal": 0,
+  "monthly_savings_goal": 0,
+  "category_limits": {
+    "food": 1000,
+    "transportation": 350,
+    "leisure": 150,
+    "shopping": 200,
+    "other": 400
+  },
+  "alert_thresholds": {
+    "category_percent_warning": 80.0,
+    "category_percent_critical": 100.0
+  }
+}
