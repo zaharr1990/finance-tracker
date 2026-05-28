@@ -223,10 +223,14 @@ class OptimizationAgent:
             desc = tx.get("description", "").lower()
             amount = tx.get("amount", 0.0)
             
-            if any(x in desc for x in ["פרטנר סלולר", "סלקום סלולר", "פלאפון", "הוט מובייל"]):
-                cellphone_cost = max(cellphone_cost, amount)
-            elif any(x in desc for x in ["אינטרנט", "בזק סיבים", "פרטנר סיבים", "הוט אינטרנט"]):
-                internet_cost = max(internet_cost, amount)
+            # Exclude obvious non-subscription purchases
+            is_electronics_store = any(x in desc for x in ["מחסני חשמל", "مחסני", "חשמל", "אייבורי", "ksp", "קניות"])
+            
+            if not is_electronics_store:
+                if any(x in desc for x in ["פרטנר סלולר", "סלקום סלולר", "פלאפון", "הוט מובייל"]) and amount < 300.0:
+                    cellphone_cost = max(cellphone_cost, amount)
+                elif any(x in desc for x in ["אינטרנט", "בזק סיבים", "פרטנר סיבים", "הוט אינטרנט"]) and amount < 300.0:
+                    internet_cost = max(internet_cost, amount)
                 
         # If no specific history transactions found, fall back to fixed expenses config
         if cellphone_cost == 0:

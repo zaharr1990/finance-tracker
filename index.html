@@ -296,6 +296,11 @@
             to { transform: translateX(0); opacity: 1; }
         }
 
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(-120%); opacity: 0; }
+        }
+
         /* Glassmorphic Card */
         .card {
             background: var(--card-bg);
@@ -1792,6 +1797,15 @@
             });
         }
 
+        function dismissToast(toast) {
+            toast.style.animation = 'slideOut 0.3s ease forwards';
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, 300);
+        }
+
         // 5. PROACTIVE ALERTS (PUSH NOTIFICATIONS / TOASTS)
         let processedAlertIds = new Set();
 
@@ -1806,6 +1820,7 @@
                     
                     const toast = document.createElement('div');
                     toast.className = `toast toast-${alert.type === 'danger' ? 'danger' : alert.type === 'warning' ? 'warning' : alert.type === 'success' ? 'success' : 'info'}`;
+                    toast.style.cursor = 'pointer';
                     
                     const iconMap = {
                         danger: 'fa-triangle-exclamation',
@@ -1823,15 +1838,72 @@
                             <div class="toast-msg">${alert.message}</div>
                             ${alert.action_link ? `<a href="${alert.action_link}" target="_blank" class="toast-btn"><i class="fa-solid fa-arrow-right"></i> קח אותי לשם</a>` : ''}
                         </div>
-                        <button class="toast-close" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>
+                        <button class="toast-close"><i class="fa-solid fa-xmark"></i></button>
                     `;
+                    
+                    // Bind close button click
+                    const closeBtn = toast.querySelector('.toast-close');
+                    if (closeBtn) {
+                        closeBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            dismissToast(toast);
+                        });
+                    }
+                    
+                    // Tap/Click to dismiss (excluding the action button)
+                    toast.addEventListener('click', (e) => {
+                        if (e.target.closest('.toast-btn')) {
+                            return; // Let them click the link/button
+                        }
+                        dismissToast(toast);
+                    });
+                    
+                    // Swipe-to-dismiss gestures (touch)
+                    let startX = 0;
+                    let currentX = 0;
+                    let isSwiping = false;
+
+                    toast.addEventListener('touchstart', (e) => {
+                        startX = e.touches[0].clientX;
+                        isSwiping = true;
+                        toast.style.transition = 'none';
+                        toast.style.animation = 'none';
+                    }, { passive: true });
+
+                    toast.addEventListener('touchmove', (e) => {
+                        if (!isSwiping) return;
+                        currentX = e.touches[0].clientX;
+                        const diffX = currentX - startX;
+                        // Swipe left is negative
+                        if (diffX < 0) {
+                            toast.style.transform = `translateX(${diffX}px)`;
+                            toast.style.opacity = `${1 + (diffX / 300)}`;
+                        }
+                    }, { passive: true });
+
+                    toast.addEventListener('touchend', (e) => {
+                        if (!isSwiping) return;
+                        isSwiping = false;
+                        const diffX = currentX - startX;
+                        
+                        toast.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+                        if (diffX < -80) {
+                            toast.style.transform = 'translateX(-120%)';
+                            toast.style.opacity = '0';
+                            setTimeout(() => toast.remove(), 300);
+                        } else {
+                            toast.style.transform = 'translateX(0)';
+                            toast.style.opacity = '1';
+                        }
+                    });
                     
                     container.appendChild(toast);
                     
-                    // Auto remove after 10 seconds
+                    // Auto remove after 12 seconds
                     setTimeout(() => {
-                        toast.style.animation = 'slideOut 0.3s ease forwards';
-                        setTimeout(() => toast.remove(), 300);
+                        if (toast.parentNode) {
+                            dismissToast(toast);
+                        }
                     }, 12000);
                 }
             });
